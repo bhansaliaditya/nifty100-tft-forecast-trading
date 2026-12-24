@@ -68,7 +68,7 @@ python -m trading.dashboard.snapshot
 Monthly retrain, when you want a new challenger:
 
 ```bash
-python -m trading.pipelines.weekly_retrain
+python -m trading.pipelines.monthly_retrain
 ```
 
 ## Limitations

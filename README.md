@@ -1,6 +1,6 @@
 # Nifty 100 hourly paper trading
 
-End-to-end research system that forecasts short-term returns for Nifty 100 stocks every hour, paper-trades a long/short MIS book of ₹1,00,000 with Zerodha costs, and retrains a champion model each month. This is a research and resume project. It does not trade real money. The live loop runs on this Mac when started. There is no cloud VM and no alert bot.
+End-to-end research system that forecasts short-term returns for Nifty 100 stocks every hour, paper-trades a long/short MIS book of ₹1,00,000 with Zerodha costs, and retrains a champion model each month. This is a research project. It does not trade real money. 
 
 ## Architecture
 

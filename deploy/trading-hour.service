@@ -1,0 +1,9 @@
+[Unit]
+Description=Nifty 100 hourly paper-trading loop
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/trading
+Environment=TRADING_CONFIG=/opt/trading/config.yaml
+ExecStart=/opt/trading/.venv/bin/python -m trading.execution.live

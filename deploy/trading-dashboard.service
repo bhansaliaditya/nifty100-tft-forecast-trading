@@ -1,0 +1,13 @@
+[Unit]
+Description=Nifty 100 Streamlit dashboard
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/trading
+Environment=TRADING_CONFIG=/opt/trading/config.yaml
+EnvironmentFile=/opt/trading/.env
+ExecStart=/opt/trading/.venv/bin/streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

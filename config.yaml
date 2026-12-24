@@ -1,0 +1,148 @@
+# Single source of truth for all settings. See spec.md for the reasoning behind each value.
+# Values set to null are open decisions and must be filled in before the phase that uses them.
+
+project:
+  name: trading
+  timezone: Asia/Kolkata
+
+market:
+  exchange: NSE
+  session_open: "09:15"
+  session_close: "15:30"
+  bar_interval: 1h
+  bar_times: ["09:15", "10:15", "11:15", "12:15", "13:15", "14:15", "15:15"]
+  decision_times: ["10:15", "11:15", "12:15", "13:15", "14:15"]
+  forced_exit: "15:15"
+  trade_first_decision: true   # phase 2: trade at 10:15; the noisy bar is 09:15, and entry is the 11:15 open
+
+universe:
+  index: NIFTY 100
+  expected_size: 100
+  source: nse
+  constituents_urls:           # tried in order
+    - https://nsearchives.nseindia.com/content/indices/ind_nifty100list.csv
+    - https://www.niftyindices.com/IndexConstituent/ind_nifty100list.csv
+  market_context:              # verified: candles work without login
+    nifty50: "NSE_INDEX|Nifty 50"
+    india_vix: "NSE_INDEX|India VIX"
+
+data:
+  primary: upstox
+  fallback: yfinance
+  history_start: "2022-01-01"
+  upstox:
+    base_url: https://api.upstox.com/v3
+    instruments_url: https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz
+    candle_unit: hours
+    candle_interval: 1
+    max_chunk_days: 90           # verified: ~3 months per request is the API limit
+    min_seconds_between_requests: 0.3
+    max_retries: 5
+    timeout_seconds: 30
+
+validation:
+  calendar_reference: NIFTY50    # trading days = days the Nifty 50 index has bars
+  max_abs_bar_return: 0.15       # bar-to-bar moves larger than this are flagged (splits, bad ticks)
+  max_ohlc_violations: 5         # up to this many bad-OHLC bars is a warning, more is a failure
+  max_examples: 10
+
+corporate_actions:
+  # Demergers are not adjusted in Upstox history. Targets crossing these days and features whose
+  # lookback includes them are excluded (phase 3). Add new demergers here by hand.
+  demergers:
+    - {symbol: SIEMENS, date: "2025-04-07", note: "Siemens Energy India (ENRIN) demerged"}
+    - {symbol: TMPV, date: "2025-10-14", note: "Tata Motors commercial vehicles (TMCV) demerged"}
+    - {symbol: VEDL, date: "2026-04-30", note: "Vedanta demerger"}
+
+eligibility:
+  min_history_months: 12         # per walk-forward window and in live trading
+
+features:                        # chosen in phase 2; see notebooks/eda.ipynb
+  return_lags: [0, 1, 2, 3]      # open-to-close; 0 is the current bar
+  vol_windows: [7, 14]
+  volume_lookback: 20           # same-hour bars, excluding the current one
+  volume_min_periods: 5
+  rank_columns: [oc_0, volume_surprise]
+  nifty_symbol: NIFTY50
+  vix_symbol: INDIA_VIX
+
+targets:
+  return_type: log
+  max_steps: 5
+  horizons:
+    next_3h: 3
+    until_close: close
+
+portfolio:
+  capital: 100000
+  n_long: 5
+  n_short: 5
+  product: MIS
+  sizing: equal_weight         # equal_weight, or volatility (inverse vol, half the book each side)
+  cost_hurdle: true            # skip a name unless its forecast clears cost_hurdle_return; the unused slot stays cash
+  cost_hurdle_return: 0.005    # 0.50% forecast, long or short
+
+costs:                         # Zerodha equity intraday (MIS), from zerodha.com/charges
+  brokerage_pct: 0.0003        # 0.03% or ₹20 per executed order, whichever is lower
+  brokerage_cap_inr: 20
+  stt_sell_pct: 0.00025        # 0.025% on the sell side
+  exchange_txn_pct: 0.0000307  # NSE 0.00307% (the old schedule was 0.00297%)
+  sebi_pct: 0.000001           # ₹10 per crore
+  stamp_duty_buy_pct: 0.00003  # 0.003% on the buy side
+  gst_pct: 0.18                # on brokerage + exchange transaction charges + SEBI
+  slippage_bps: 3
+
+evaluation:
+  window: rolling
+  train_months: 12             # rolling; the spec allows 12 to 18. 18 is a config change, not new code
+  test_months: 1
+  step_months: 1
+  embargo_trading_days: 1
+  lockbox_months: 3
+  seed: 42
+
+models:
+  - lightgbm
+  - patchtst
+  - tft
+
+lightgbm:                        # one model per horizon; not tuned, so the test months stay clean
+  n_estimators: 200
+  learning_rate: 0.05
+  num_leaves: 31
+  min_child_samples: 100
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_lambda: 1.0
+
+sequence:                        # PatchTST and TFT. Not tuned.
+  lookback: 64                   # bars in the window, including the current bar
+  patch_length: 8                # PatchTST patch size; lookback must divide by this
+  d_model: 32
+  n_heads: 4
+  n_layers: 2
+  dropout: 0.1
+  batch_size: 256
+  epochs: 5
+  learning_rate: 0.001
+  device: cpu                    # the Kaggle notebook switches this to cuda when a GPU is present
+
+retrain:
+  schedule: monthly
+  min_improvement: 0.0         # challenger must beat champion net P&L after costs by this many rupees
+
+paths:
+  data_dir: data
+  bars_dir: data/bars
+  reports_dir: data/reports
+  db_path: data/trading.db
+  models_dir: models
+  logs_dir: logs
+
+logging:
+  level: INFO
+  file: logs/trading.log
+
+alerts:
+  telegram:
+    enabled: true              # token and chat id come from .env

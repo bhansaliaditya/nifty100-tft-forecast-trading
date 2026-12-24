@@ -1,0 +1,7 @@
+[Unit]
+Description=Morning backfill and champion health check
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/trading
+ExecStart=/opt/trading/.venv/bin/python -c "from trading.config import load_config; from trading.execution.live import run_morning; run_morning(load_config())"

@@ -1,0 +1,13 @@
+{
+  "champion": "tft",
+  "selection": "walk-forward months only, lockbox not used",
+  "rank_metric": "net pnl after costs on windows scored by every model",
+  "common_pnl": {
+    "lightgbm": -3177.582761312019,
+    "patchtst": -16532.50594121578,
+    "tft": 6745.909208727379
+  },
+  "cost_hurdle": true,
+  "cost_hurdle_return": 0.005,
+  "capital": 100000
+}

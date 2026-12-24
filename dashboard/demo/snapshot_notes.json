@@ -1,0 +1,8 @@
+{
+  "built_from": "local reports, SQLite paper book, and stored bars",
+  "champion": "tft",
+  "capital": 100000.0,
+  "cost_hurdle_return": 0.005,
+  "uncertainty": "Historical residual standard deviation from walk-forward TFT errors. Saved TFT files are point forecasts.",
+  "survivorship": "Universe is today's Nifty 100 list."
+}

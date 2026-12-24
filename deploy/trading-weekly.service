@@ -1,0 +1,7 @@
+[Unit]
+Description=Monthly challenger retrain and promotion gate
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/trading
+ExecStart=/opt/trading/.venv/bin/python -m trading.pipelines.weekly_retrain

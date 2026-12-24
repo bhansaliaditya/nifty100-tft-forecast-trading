@@ -1,0 +1,9 @@
+# IST session times. The VM clock should be Asia/Kolkata.
+# 09:00 backfill and health check
+0 9 * * 1-6 cd /opt/trading && .venv/bin/python -c "from trading.config import load_config; from trading.execution.live import run_morning; run_morning(load_config())"
+# Hourly bars: fetch, predict, paper trade. Safe to run twice.
+15 9-15 * * 1-6 cd /opt/trading && .venv/bin/python -m trading.execution.live
+# 15:45 live vs backtest
+45 15 * * 1-6 cd /opt/trading && .venv/bin/python -m trading.pipelines.daily
+# Monthly retrain on the 1st
+0 10 1 * * cd /opt/trading && .venv/bin/python -m trading.pipelines.weekly_retrain

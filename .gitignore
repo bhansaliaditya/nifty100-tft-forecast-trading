@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# Secrets
+.env
+kaggle.json
+
+# Generated data, models, logs
+/data/
+/models/
+/logs/
+/mlruns/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Matplotlib cache from snapshot plots
+.mplconfig/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local project spec, not published
+spec.md

@@ -1,0 +1,25 @@
+{
+  "name": "champion_v1",
+  "model": "tft",
+  "horizons": [
+    "next_3h",
+    "until_close"
+  ],
+  "lockbox_start": "2026-10-01T00:00:00+05:30",
+  "lockbox_end": "2026-12-08T00:00:00+05:30",
+  "lockbox_pnl": 880.2066210810449,
+  "lockbox_costs": 3660.641123554764,
+  "walk_forward": {
+    "champion": "tft",
+    "selection": "walk-forward months only, lockbox not used",
+    "rank_metric": "net pnl after costs on windows scored by every model",
+    "common_pnl": {
+      "lightgbm": -3177.582761312019,
+      "patchtst": -16532.50594121578,
+      "tft": 6745.909208727379
+    },
+    "cost_hurdle": true,
+    "cost_hurdle_return": 0.005,
+    "capital": 100000
+  }
+}

@@ -1,0 +1,2 @@
+session,live_pnl,backtest_pnl,gap,n_trades,detail
+2026-12-23,0.0,0.0,0.0,0,"{""session"": ""2026-12-23"", ""live_pnl"": 0.0, ""backtest_pnl"": 0.0, ""gap"": 0.0, ""live_trades"": 0, ""backtest_trades"": 0, ""signals"": 970}"

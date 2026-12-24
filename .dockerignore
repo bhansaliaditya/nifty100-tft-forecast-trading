@@ -1,0 +1,13 @@
+.venv
+.git
+.github
+data
+models
+logs
+__pycache__
+.pytest_cache
+*.egg-info
+.mplconfig
+notebooks
+kaggle
+tests

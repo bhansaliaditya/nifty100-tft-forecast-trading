@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the paper-trading loop at each NSE hourly bar
+
+[Timer]
+OnCalendar=Mon-Sat *-*-* 09,10,11,12,13,14,15:15:00
+Persistent=true
+Timezone=Asia/Kolkata
+
+[Install]
+WantedBy=timers.target

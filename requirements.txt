@@ -1,0 +1,8 @@
+# Streamlit Community Cloud. The public demo reads dashboard/demo and does not need torch.
+streamlit>=1.32
+plotly>=5.18
+pandas>=2.1
+numpy>=1.26
+pyyaml>=6.0
+python-dotenv>=1.0
+pyarrow>=14.0

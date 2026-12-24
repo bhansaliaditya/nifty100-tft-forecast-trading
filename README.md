@@ -77,7 +77,7 @@ python -m trading.pipelines.weekly_retrain
 - Paper fills use 3 bps slippage per side. That is optimistic for larger size.
 - Walk-forward TFT P&L is positive after costs, but Sharpe is still negative and the LightGBM gap is not statistically significant.
 - TFT's published files are point forecasts. Dashboard bands are historical residual ranges, not model quantiles.
-- The live loop does not run by itself. Each hour has to be started on this Mac.
+- The live loop does not run by itself. Each hour has to be started.
 - The public demo is a saved snapshot, not a live feed.
 - This system is for research. Paper trade for months and match the backtest before any real capital.
 

@@ -38,6 +38,7 @@ TFT was selected on walk-forward P&L. Until close made **+₹7,376**; next 3 hou
 The lockbox was scored once after TFT was chosen. Champion v1 made **+₹880** after ₹3,661 of costs. Until-close lockbox Sharpe was **1.93**.
 
 A later champion/challenger pass kept champion v1 in October and November, then used the walk-forward challenger in December because it lost less that week. October made **+₹11**, November **+₹1,228**, and December **−₹126**, for **+₹1,114** after costs. That sequential book had Sharpe **2.22** on both horizons and **2.55** until close.
+
 ![Sequential lockbox equity after costs](docs/lockbox_equity.png)
 
 ![Dashboard live signals](docs/dashboard_signals.png)

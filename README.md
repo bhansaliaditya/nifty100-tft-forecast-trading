@@ -30,14 +30,22 @@ Walk-forward P&L, both horizons, with the current trade rules:
 | Model | IC | Hit rate | Sharpe | Max drawdown | Gross P&L | Costs | Net P&L |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | LightGBM | 0.018 | 50.5% | -4.63 | -1.27% | +₹3,521 | ₹6,538 | −₹3,017 |
-| PatchTST | 0.019 | 50.7% | -9.04 | -2.58% | +₹9,053 | ₹23,041 | −₹13,987 |
-| TFT | 0.073 | 52.0% | -1.00 | -3.87% | +₹55,547 | ₹50,430 | +₹5,118 |
+| PatchTST | 0.019 | 50.7% | -9.04 | -2.58% | +₹9,054 | ₹23,041 | −₹13,987 |
+| TFT | 0.073 | 52.0% | -1.00 | -3.87% | +₹55,548 | ₹50,430 | +₹5,118 |
 
-TFT was selected on walk-forward P&L. Until close made **+₹7,376**; next 3 hours made **−₹2,259**. On the lockbox TFT made **+₹880** after ₹3,661 of costs. TFT vs LightGBM on both horizons is not statistically distinguishable (p = 0.18). PatchTST is worse than TFT on until-close and both-horizon P&L.
+TFT was selected on walk-forward P&L. Until close made **+₹7,376**; next 3 hours made **−₹2,259**. TFT vs LightGBM on both horizons is not statistically distinguishable (p = 0.18). PatchTST is worse than TFT on until-close and both-horizon P&L.
 
-A lockbox champion/challenger pass kept champion v1 in October and November, then used the walk-forward challenger in December because it lost less that week. October made **+₹11**, November **+₹1,228**, and December **−₹126**, for a combined lockbox P&L of **+₹1,114** after costs. Lockbox Sharpe was positive: **2.22** on both horizons and **2.55** until close.
+The lockbox was scored once after TFT was chosen. Champion v1 made **+₹880** after ₹3,661 of costs. Until-close lockbox Sharpe was **1.93**.
+
+A later champion/challenger pass kept champion v1 in October and November, then used the walk-forward challenger in December because it lost less that week. October made **+₹11**, November **+₹1,228**, and December **−₹126**, for **+₹1,114** after costs. That sequential book had Sharpe **2.22** on both horizons and **2.55** until close. Walk-forward Sharpe is **−1.00** over 44 months. The lockbox Sharpe is over 42 trading days from 1 Oct to 7 Dec 2026.
 
 ![Walk-forward equity after costs](docs/equity_curve.png)
+
+LightGBM made no trades after March 2025, so its equity stays flat through September 2026.
+
+![Dashboard live signals](docs/dashboard_signals.png)
+
+![Dashboard model leaderboard](docs/dashboard_leaderboard.png)
 
 ## Run locally
 
@@ -57,7 +65,7 @@ streamlit run dashboard/app.py
 
 Seven pages: live signals, paper portfolio, model leaderboard, backtest explorer, live vs backtest, model history, and data health. Live signals show the top 5 and bottom 5 names.
 
-Public read-only demo: set `DASHBOARD_PUBLIC=1` and point the app at `dashboard/app.py`. The demo reads the committed snapshot in `dashboard/demo/`, because `data/` is gitignored.
+Public read-only demo: set `DASHBOARD_PUBLIC=1` and point the app at `dashboard/app.py`. The demo reads the committed snapshot in `dashboard/demo/`, because `data/` is gitignored. That snapshot includes 23 Dec 2026 signals. The saved paper session closed no trades.
 
 Rebuild the snapshot after new reports:
 
@@ -68,7 +76,7 @@ python -m trading.dashboard.snapshot
 Monthly retrain, when you want a new challenger:
 
 ```bash
-python -m trading.pipelines.monthly_retrain
+python -m trading.pipelines.weekly_retrain
 ```
 
 ## Limitations

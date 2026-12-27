@@ -39,9 +39,7 @@ The lockbox was scored once after TFT was chosen. Champion v1 made **+₹880** a
 
 A later champion/challenger pass kept champion v1 in October and November, then used the walk-forward challenger in December because it lost less that week. October made **+₹11**, November **+₹1,228**, and December **−₹126**, for **+₹1,114** after costs. That sequential book had Sharpe **2.22** on both horizons and **2.55** until close. Walk-forward Sharpe is **−1.00** over 44 months. The lockbox Sharpe is over 42 trading days from 1 Oct to 7 Dec 2026.
 
-![Walk-forward equity after costs](docs/walkforward_equity.png)
-
-LightGBM made no trades after March 2025, so its equity stays flat through September 2026.
+![Sequential lockbox equity after costs](docs/lockbox_equity.png)
 
 ![Dashboard live signals](docs/dashboard_signals.png)
 

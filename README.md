@@ -35,6 +35,8 @@ Walk-forward net P&L after costs, both horizons, with the current trade rules:
 
 TFT was selected on walk-forward P&L. Until close made **+₹7,376**; next 3 hours made **−₹2,259**. On the lockbox TFT made **+₹880** after ₹3,661 of costs. TFT vs LightGBM on both horizons is not statistically distinguishable (p = 0.18). PatchTST is worse than TFT on until-close and both-horizon P&L.
 
+A lockbox champion/challenger pass kept champion v1 in October and November, then used the walk-forward challenger in December because it lost less that week. October made **+₹11**, November **+₹1,228**, and December **−₹126**, for a combined lockbox P&L of **+₹1,114** after costs.
+
 ![Walk-forward equity after costs](docs/equity_curve.png)
 
 The first retrain kept champion v1. The challenger scored −₹67.67 against the champion's −₹27.06 on 10–23 Dec 2026.

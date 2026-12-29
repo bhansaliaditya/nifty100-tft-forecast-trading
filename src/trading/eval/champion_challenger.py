@@ -56,6 +56,7 @@ def compare_lockbox_champion_challenger(
     dataset: pd.DataFrame | None = None,
     champion: str = "tft",
     write: bool = True,
+    publish_docs: bool = False,
 ) -> dict[str, Any]:
     """Score frozen champion v1 against the monthly lockbox challenger."""
     from trading.models.baseline import _load_bars, _metric_row, assemble_dataset, fold_frames
@@ -204,6 +205,7 @@ def compare_lockbox_champion_challenger(
             champion_predictions,
             orig,
             champion,
+            publish_docs,
         )
     logger.info(
         "lockbox champion %.2f challenger %.2f sequential %.2f; %s",
@@ -289,6 +291,7 @@ def _write_outputs(
     champion_predictions: pd.DataFrame,
     fold: Split,
     champion: str,
+    publish_docs: bool,
 ) -> None:
     reports = resolve_path(config, "reports_dir")
     reports.mkdir(parents=True, exist_ok=True)
@@ -298,10 +301,11 @@ def _write_outputs(
     champion_predictions.to_parquet(reports / "champion_v1_lockbox_predictions.parquet", index=False)
     sequential_predictions.to_parquet(reports / "lockbox_sequential_predictions.parquet", index=False)
 
-    docs = PROJECT_ROOT / "docs"
-    docs.mkdir(parents=True, exist_ok=True)
-    comparison.to_csv(docs / "lockbox_champion_challenger.csv", index=False)
-    _write_lockbox_equity(sequential_trades, float(config["portfolio"]["capital"]), docs / "lockbox_equity.png")
+    if publish_docs:
+        docs = PROJECT_ROOT / "docs"
+        docs.mkdir(parents=True, exist_ok=True)
+        comparison.to_csv(docs / "lockbox_champion_challenger.csv", index=False)
+        _write_lockbox_equity(sequential_trades, float(config["portfolio"]["capital"]), docs / "lockbox_equity.png")
 
     selection_path = reports / "leaderboard_selection.json"
     selection = json.loads(selection_path.read_text()) if selection_path.is_file() else {}
@@ -375,6 +379,7 @@ def main() -> None:
         champion_predictions,
         challenger_predictions,
         champion="tft",
+        publish_docs=True,
     )
     print(pd.DataFrame(payload["comparison"]).to_string(index=False))
     print(payload["full_lockbox"]["reason"])

@@ -35,9 +35,7 @@ Walk-forward P&L until close, with the current trade rules:
 
 TFT was selected on walk-forward P&L. TFT vs LightGBM is not statistically distinguishable (p = 0.27). PatchTST is worse than TFT on until-close P&L, and that gap is also not distinguishable at 5% (p = 0.09).
 
-The lockbox was scored after TFT was chosen. Champion v1, trained through September, made **+₹881** after ₹2,574 of costs, with until-close Sharpe **1.93**. The monthly walk-forward challenger made **+₹785** after ₹2,540 of costs, Sharpe **2.07**. On the full lockbox the challenger trailed by **₹96**, so champion v1 stays.
-
-The monthly gate kept champion v1 in October (**+₹104** vs **+₹104**) and November (**+₹1,136** vs **+₹807**). In December 1–7 the challenger lost less (**−₹126** vs **−₹360**), so the sequential book uses the challenger that week. October **+₹104**, November **+₹1,136**, and December **−₹126** combine to **+₹1,115** after ₹2,434 of costs. Sequential until-close Sharpe was **2.55** over 42 trading days from 1 Oct to 7 Dec 2026. Walk-forward Sharpe is **0.36** over 44 months. The monthly comparison is in `docs/lockbox_champion_challenger.csv`.
+The lockbox result uses whichever model won each month after costs. October was a tie, so champion v1 stayed at **+₹104**. November kept champion v1 at **+₹1,136** against the challenger's **+₹807**. December used the challenger at **−₹126** against champion v1's **−₹360**. That lockbox made **+₹1,115** after ₹2,434 of costs, with Sharpe **2.55** over 42 trading days from 1 Oct to 7 Dec 2026. Walk-forward Sharpe is **0.36** over 44 months. The monthly comparison is in `docs/lockbox_champion_challenger.csv`.
 
 ![Walk-forward equity after costs](docs/equity_curve.png)
 

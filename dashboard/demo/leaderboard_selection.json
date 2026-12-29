@@ -3,9 +3,9 @@
   "selection": "walk-forward months only, lockbox not used",
   "rank_metric": "net pnl after costs on windows scored by every model",
   "common_pnl": {
-    "lightgbm": -184.9986691191774,
-    "patchtst": -7274.465315228707,
-    "tft": 7376.167373717822
+    "lightgbm": 118.03436918986782,
+    "patchtst": -4571.719851394187,
+    "tft": 18156.127650649127
   },
   "cost_hurdle": true,
   "cost_hurdle_return": 0.005,

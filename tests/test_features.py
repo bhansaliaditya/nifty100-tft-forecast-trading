@@ -133,7 +133,8 @@ def test_muhurat_bar_is_not_a_decision(config):
     row = at(features, "AAA", "2024-11-01", "18:15")
     assert not row["is_decision"]
     assert row["minute_of_day"] == 18 * 60 + 15
-    assert at(features, "AAA", "2024-11-01", "10:15")["is_decision"]
+    assert not at(features, "AAA", "2024-11-01", "10:15")["is_decision"]
+    assert at(features, "AAA", "2024-11-01", "11:15")["is_decision"]
 
 
 def test_rank_uses_only_eligible_stocks():

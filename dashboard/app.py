@@ -208,13 +208,27 @@ def _page_leaderboard(data) -> None:
         noise = noise.loc[noise["horizon"] == horizon]
     st.dataframe(noise, width="stretch", hide_index=True)
 
-    st.subheader("Champion v1 lockbox")
-    if data.champion:
+    st.subheader("Lockbox")
+    sequential = data.champion.get("sequential_lockbox_pnl")
+    if sequential is not None:
+        st.write(
+            f"Lockbox P&L **₹{float(sequential):,.2f}** · "
+            f"Sharpe {float(data.champion.get('sequential_lockbox_sharpe', 0)):.2f} · "
+            "monthly winner after costs"
+        )
+        if not data.comparison.empty:
+            months = data.comparison.loc[data.comparison["month"].astype(str) != "lockbox", ["month", "model_used", "sequential_pnl", "costs", "sharpe"]].copy()
+        else:
+            months = data.lockbox
+        st.dataframe(months, width="stretch", hide_index=True)
+    elif data.champion:
         st.write(
             f"Lockbox P&L **₹{float(data.champion.get('lockbox_pnl', 0)):,.2f}** · "
             f"costs ₹{float(data.champion.get('lockbox_costs', 0)):,.2f}"
         )
-    st.dataframe(data.lockbox, width="stretch", hide_index=True)
+        st.dataframe(data.lockbox, width="stretch", hide_index=True)
+    else:
+        st.dataframe(data.lockbox, width="stretch", hide_index=True)
     if not data.comparison.empty:
         st.subheader("Champion vs monthly challenger")
         st.caption("The sequential book keeps champion v1 unless that lockbox month's challenger has higher net P&L after costs.")

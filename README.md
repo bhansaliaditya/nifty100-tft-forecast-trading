@@ -19,7 +19,7 @@ flowchart LR
     Retrain --> Champion
 ```
 
-Hourly bars run from 09:15 to 15:15 IST. Decisions are at 10:15, 11:15, 12:15, 13:15, and 14:15. A decision fills at the next bar's open and is flat by 15:15. The forecast horizon is until the close. A name trades only when its forecast clears a 0.5% cost hurdle. LightGBM and PatchTST skip the hour if either side is empty. TFT until close can trade longs, shorts, or both. Unused slots stay cash.
+Hourly bars run from 09:15 to 15:15 IST. Decisions are at 11:15, 12:15, 13:15, and 14:15. A decision fills at the next bar's open and is flat by 15:15. The forecast horizon is until the close. A name trades only when its forecast clears a 0.5% cost hurdle. LightGBM and PatchTST skip the hour if either side is empty. TFT until close can trade longs, shorts, or both. Unused slots stay cash.
 
 Walk-forward uses 12 months of training, 1 month of testing, a 1-day embargo, and a 3-month lockbox. The lockbox is scored after the champion is chosen. Champion v1 is the one fit on the pre-lockbox window. Each lockbox month also trains a challenger the same way as the walk-forward sequence models, and the challenger is kept only when it beats the champion after costs.
 
@@ -29,13 +29,13 @@ Walk-forward P&L until close, with the current trade rules:
 
 | Model | IC | Hit rate | Sharpe | Max drawdown | Gross P&L | Costs | Net P&L |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| LightGBM | 0.023 | 50.5% | -1.21 | -1.27% | +₹3,370 | ₹3,555 | −₹185 |
-| PatchTST | 0.023 | 50.7% | -2.86 | -2.58% | +₹6,054 | ₹13,328 | −₹7,274 |
-| TFT | 0.098 | 53.0% | 0.36 | -3.87% | +₹47,979 | ₹40,602 | +₹7,376 |
+| LightGBM | 0.025 | 50.8% | -3.68 | -0.69% | +₹3,427 | ₹3,309 | +₹118 |
+| PatchTST | 0.025 | 50.7% | -8.97 | -2.32% | +₹5,893 | ₹10,465 | −₹4,572 |
+| TFT | 0.117 | 53.6% | 1.34 | -3.37% | +₹58,352 | ₹40,196 | +₹18,156 |
 
-TFT was selected on walk-forward P&L. TFT vs LightGBM is not statistically distinguishable (p = 0.27). PatchTST is worse than TFT on until-close P&L, and that gap is also not distinguishable at 5% (p = 0.09).
+TFT was selected on walk-forward P&L. TFT vs LightGBM is statistically distinguishable (p = 0.008). PatchTST is worse than TFT on until-close P&L, and that gap is also distinguishable at 5% (p = 0.007).
 
-The lockbox result uses whichever model won each month after costs. October was a tie, so champion v1 stayed at **+₹104**. November kept champion v1 at **+₹1,136** against the challenger's **+₹807**. December used the challenger at **−₹126** against champion v1's **−₹360**. That lockbox made **+₹1,115** after ₹2,434 of costs, with Sharpe **2.55** over 42 trading days from 1 Oct to 7 Dec 2026. Walk-forward Sharpe is **0.36** over 44 months. The monthly comparison is in `docs/lockbox_champion_challenger.csv`.
+The lockbox result uses whichever model won each month after costs. October was a tie, so champion v1 stayed at **+₹559**. November kept champion v1 at **+₹1,448** against the challenger's **+₹1,208**. December used the challenger at **−₹87** against champion v1's **−₹338**. That lockbox made **+₹1,920** after ₹2,406 of costs, with Sharpe **4.40** over 42 trading days from 1 Oct to 7 Dec 2026. Walk-forward Sharpe is **1.34** over 44 months. The monthly comparison is in `docs/lockbox_champion_challenger.csv`.
 
 ![Walk-forward equity after costs](docs/equity_curve.png)
 
@@ -87,7 +87,7 @@ python -m trading.eval.champion_challenger
 
 - The universe is today's Nifty 100 list, so the history has survivorship bias.
 - Paper fills use 3 bps slippage per side. That is optimistic for larger size.
-- Walk-forward TFT P&L is positive after costs, and the LightGBM gap is not statistically significant.
+- Walk-forward TFT P&L is positive after costs, and the LightGBM gap is statistically significant.
 - TFT's published files are point forecasts. Dashboard bands are historical residual ranges, not model quantiles.
 - The live loop does not run by itself. Each hour has to be started on this Mac.
 - The public demo is a saved snapshot, not a live feed.

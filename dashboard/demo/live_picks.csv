@@ -1,1 +1,6 @@
-symbol,timestamp,horizon,side,weight,prediction
+symbol,timestamp,side,weight,prediction,horizon
+SHRIRAMFIN,2026-12-23 14:15:00+05:30,long,0.1,0.007011507172137499,until_close
+GAIL,2026-12-23 14:15:00+05:30,long,0.1,0.0067370254546403885,until_close
+MAXHEALTH,2026-12-23 14:15:00+05:30,long,0.1,0.00645072478801012,until_close
+TATACAP,2026-12-23 14:15:00+05:30,long,0.1,0.005653835367411375,until_close
+ULTRACEMCO,2026-12-23 14:15:00+05:30,long,0.1,0.005463343113660812,until_close

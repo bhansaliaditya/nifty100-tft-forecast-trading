@@ -4,8 +4,8 @@ A decision at the close of a bar is filled at the next bar's open and closed at
 the horizon's bar, or at 15:15 when the horizon is `until_close`. A horizon that
 would end after 15:15 is skipped. Nothing is held overnight.
 
-Several decision times can be open at once (an until-close book entered at 10:15
-is still on when the 11:15 book starts). Each decision gets an equal slice of the
+Several decision times can be open at once (an until-close book entered at 11:15
+is still on when the 12:15 book starts). Each decision gets an equal slice of the
 capital, sized so that the busiest bar still sums to ₹1 lakh and not more.
 Positions are fractional shares, so the slice is exact.
 """
@@ -135,6 +135,7 @@ def run_backtest(
     if config["portfolio"]["capital"] <= 0:
         raise ValueError("portfolio.capital must be positive")
 
+    predictions = _keep_decision_times(predictions, config)
     positions = predictions_to_positions(predictions, config, horizon=horizon, model=model)
     if positions.empty:
         return _empty_trades()
@@ -294,6 +295,14 @@ def _at_clock(timestamps: pd.Series, clocks: pd.Series) -> pd.Series:
     hours = clocks.str.slice(0, 2).astype(int)
     minutes = clocks.str.slice(3, 5).astype(int)
     return timestamps.dt.normalize() + pd.to_timedelta(hours, unit="h") + pd.to_timedelta(minutes, unit="m")
+
+
+def _keep_decision_times(predictions: pd.DataFrame, config: dict[str, Any]) -> pd.DataFrame:
+    """Drop clocks the config no longer trades. Older files may still hold 10:15."""
+    if predictions.empty or "timestamp" not in predictions.columns:
+        return predictions
+    clocks = pd.to_datetime(predictions["timestamp"]).dt.strftime("%H:%M")
+    return predictions.loc[clocks.isin(config["market"]["decision_times"])].copy()
 
 
 def _empty_trades() -> pd.DataFrame:

@@ -189,7 +189,7 @@ def _page_portfolio(data) -> None:
 
 def _page_leaderboard(data) -> None:
     st.title("Model leaderboard")
-    st.caption("Walk-forward months only. The lockbox was scored after TFT was chosen as champion, with a monthly retrain in each lockbox month.")
+    st.caption("Walk-forward months only. The lockbox was scored after TFT was chosen as champion. Champion v1 is the pre-lockbox fit; each lockbox month also scores a retrained challenger.")
     if data.leaderboard.empty:
         st.warning("Leaderboard file is missing.")
         return
@@ -215,6 +215,10 @@ def _page_leaderboard(data) -> None:
             f"costs ₹{float(data.champion.get('lockbox_costs', 0)):,.2f}"
         )
     st.dataframe(data.lockbox, width="stretch", hide_index=True)
+    if not data.comparison.empty:
+        st.subheader("Champion vs monthly challenger")
+        st.caption("The sequential book keeps champion v1 unless that lockbox month's challenger has higher net P&L after costs.")
+        st.dataframe(data.comparison, width="stretch", hide_index=True)
 
 
 def _page_backtest(data) -> None:

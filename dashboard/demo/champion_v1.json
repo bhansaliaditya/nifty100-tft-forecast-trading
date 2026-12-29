@@ -6,8 +6,8 @@
   ],
   "lockbox_start": "2026-10-01T00:00:00+05:30",
   "lockbox_end": "2026-12-25T00:00:00+05:30",
-  "lockbox_pnl": 785.0930145512785,
-  "lockbox_costs": 2540.1179616298264,
+  "lockbox_pnl": 880.9417409957102,
+  "lockbox_costs": 2573.5435222061137,
   "walk_forward": {
     "champion": "tft",
     "selection": "walk-forward months only, lockbox not used",
@@ -20,5 +20,8 @@
     "cost_hurdle": true,
     "cost_hurdle_return": 0.005,
     "capital": 100000
-  }
+  },
+  "challenger_lockbox_pnl": 785.0930145512784,
+  "sequential_lockbox_pnl": 1114.8982239583333,
+  "sequential_lockbox_sharpe": 2.546814196668124
 }

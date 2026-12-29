@@ -35,6 +35,7 @@ class DashboardData:
     noise: pd.DataFrame
     champion: dict[str, Any]
     lockbox: pd.DataFrame
+    comparison: pd.DataFrame
     equity: pd.DataFrame
     nifty: pd.DataFrame
     signals: pd.DataFrame
@@ -71,6 +72,7 @@ def load_dashboard(
     noise = _read_csv(_pick(root / "leaderboard_noise.csv", demo / "leaderboard_noise.csv"))
     champion = _read_json(_pick(root / "champion_v1.json", demo / "champion_v1.json"))
     lockbox = _read_csv(_pick(root / "champion_v1_lockbox.csv", demo / "champion_v1_lockbox.csv"))
+    comparison = _read_csv(_pick(root / "lockbox_champion_challenger.csv", demo / "lockbox_champion_challenger.csv"))
     equity = _read_csv(_pick(demo / "equity_curves.csv", root / "equity_curves.csv"))
     if equity.empty and not windows.empty:
         capital = float((cfg or {}).get("portfolio", {}).get("capital", 100000))
@@ -79,10 +81,16 @@ def load_dashboard(
     bands_raw = _read_json(_pick(demo / "residual_bands.json", root / "residual_bands.json"))
     notes = _read_json(_pick(demo / "snapshot_notes.json", root / "snapshot_notes.json"))
 
+    champion_name = None
+    if isinstance(champion, dict) and champion.get("model"):
+        champion_name = str(champion["model"])
+    elif cfg is not None:
+        champion_name = active_model_name(cfg)
+
     if source == "live" and cfg is not None:
-        tables = _live_tables(cfg)
+        tables = _live_tables(cfg, champion_name)
     else:
-        tables = _demo_tables(demo)
+        tables = _demo_tables(demo, cfg, champion_name)
 
     bands = {}
     if isinstance(bands_raw, dict):
@@ -96,6 +104,7 @@ def load_dashboard(
         noise=noise,
         champion=champion,
         lockbox=lockbox,
+        comparison=comparison,
         equity=equity,
         nifty=nifty,
         bands=bands,
@@ -143,7 +152,11 @@ def top_and_bottom(ranked: pd.DataFrame, n: int = 5) -> pd.DataFrame:
     return pd.concat([ranked.head(n), ranked.tail(n)], ignore_index=True)
 
 
-def picks_from_signals(signals: pd.DataFrame, config: dict[str, Any]) -> pd.DataFrame:
+def picks_from_signals(
+    signals: pd.DataFrame,
+    config: dict[str, Any],
+    model: str | None = None,
+) -> pd.DataFrame:
     """Apply the same long/short rule the backtester uses, one horizon at a time."""
     empty = pd.DataFrame(columns=["symbol", "timestamp", "horizon", "side", "weight", "prediction"])
     if signals.empty:
@@ -152,13 +165,14 @@ def picks_from_signals(signals: pd.DataFrame, config: dict[str, Any]) -> pd.Data
     work["timestamp"] = pd.to_datetime(work["timestamp"])
     latest = work["timestamp"].max()
     current = work.loc[work["timestamp"] == latest]
+    model_name = model if model is not None else active_model_name(config)
     frames = []
     for horizon, group in current.groupby("horizon", sort=False):
         book = predictions_to_positions(
             group[["symbol", "timestamp", "prediction"]],
             config,
             horizon=str(horizon),
-            model=active_model_name(config),
+            model=model_name,
         )
         if book.empty:
             continue
@@ -270,13 +284,13 @@ def bar_coverage(config: dict[str, Any]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _live_tables(config: dict[str, Any]) -> dict[str, pd.DataFrame]:
+def _live_tables(config: dict[str, Any], champion_name: str | None = None) -> dict[str, pd.DataFrame]:
     db_path = resolve_path(config, "db_path")
     signals = _sqlite(db_path, "SELECT * FROM signals ORDER BY timestamp, horizon, symbol")
     if not signals.empty:
         signals["timestamp"] = pd.to_datetime(signals["timestamp"])
         signals = signals.merge(_last_closes(config, signals), on=["symbol", "timestamp"], how="left")
-    picks = picks_from_signals(signals, config) if not signals.empty else pd.DataFrame()
+    picks = picks_from_signals(signals, config, model=champion_name) if not signals.empty else pd.DataFrame()
     positions = _sqlite(db_path, "SELECT * FROM positions ORDER BY id")
     retrains = _sqlite(db_path, "SELECT * FROM retrain_decisions ORDER BY decided_at")
     if retrains.empty:
@@ -300,10 +314,20 @@ def _live_tables(config: dict[str, Any]) -> dict[str, pd.DataFrame]:
     }
 
 
-def _demo_tables(demo: Path) -> dict[str, pd.DataFrame]:
+def _demo_tables(
+    demo: Path,
+    config: dict[str, Any] | None,
+    champion_name: str | None,
+) -> dict[str, pd.DataFrame]:
+    signals = _read_csv(demo / "live_signals.csv")
+    picks = _read_csv(demo / "live_picks.csv")
+    if config is not None and not signals.empty:
+        computed = picks_from_signals(signals, config, model=champion_name)
+        if not computed.empty:
+            picks = computed
     return {
-        "signals": _read_csv(demo / "live_signals.csv"),
-        "picks": _read_csv(demo / "live_picks.csv"),
+        "signals": signals,
+        "picks": picks,
         "positions": _read_csv(demo / "positions.csv"),
         "orders": _read_csv(demo / "orders.csv"),
         "trades": _read_csv(demo / "trades.csv"),

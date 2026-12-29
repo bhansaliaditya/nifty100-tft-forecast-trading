@@ -107,3 +107,5 @@ def test_public_loader_reads_snapshot(tmp_path, config):
     assert data.champion["model"] == "tft"
     assert len(data.signals) == 1
     assert data.bands["until_close"] == 0.01
+    assert list(data.picks["symbol"]) == ["AAA"]
+    assert list(data.picks["side"]) == ["long"]

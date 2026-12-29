@@ -26,7 +26,8 @@ def test_config_matches_spec_decisions():
     assert config["portfolio"]["n_short"] == 5
     assert config["targets"]["horizons"] == {"until_close": "close"}
     assert config["models"] == ["lightgbm", "patchtst", "tft"]
-    assert config["market"]["trade_first_decision"] is True
+    assert config["market"]["decision_times"] == ["11:15", "12:15", "13:15", "14:15"]
+    assert config["market"]["trade_first_decision"] is False
     assert config["features"]["rank_columns"] == ["oc_0", "volume_surprise"]
     assert config["eligibility"]["min_history_months"] == 12
     demergers = {(d["symbol"], d["date"]) for d in config["corporate_actions"]["demergers"]}

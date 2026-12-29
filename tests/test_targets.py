@@ -26,9 +26,11 @@ def targets_at(config, time, day="2024-06-03"):
 
 
 def test_targets_from_the_next_bars_open(config):
-    row = targets_at(config, "10:15")
-    # entry is the 11:15 open (102); until close exits at the 15:15 close
-    assert row["target_until_close"] == np.log(107 / 102)
+    skipped = targets_at(config, "10:15")
+    assert pd.isna(skipped["target_until_close"])
+    row = targets_at(config, "11:15")
+    # entry is the 12:15 open (103); until close exits at the 15:15 close
+    assert row["target_until_close"] == np.log(107 / 103)
 
 
 def test_later_decision_until_close_still_exits_at_1515(config):

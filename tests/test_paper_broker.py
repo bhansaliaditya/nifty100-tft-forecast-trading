@@ -60,9 +60,9 @@ def test_replay_matches_the_backtester_on_one_day(config):
     config["portfolio"]["n_short"] = 1
     day = "2024-01-02"
     bars = _session(["AAA", "BBB"], day, {
-        ("AAA", "11:15"): (100.0, 101.0),
+        ("AAA", "12:15"): (100.0, 101.0),
         ("AAA", "15:15"): (104.0, 110.0),
-        ("BBB", "11:15"): (100.0, 99.0),
+        ("BBB", "12:15"): (100.0, 99.0),
         ("BBB", "15:15"): (96.0, 90.0),
     })
     predictions = pd.concat([
@@ -83,12 +83,12 @@ def test_tft_until_close_replay_can_trade_one_side(config):
     _write_champion(config, "tft")
     day = "2024-01-02"
     bars = _session(["AAA", "BBB"], day, {
-        ("AAA", "11:15"): (100.0, 101.0),
+        ("AAA", "12:15"): (100.0, 101.0),
         ("AAA", "15:15"): (104.0, 110.0),
-        ("BBB", "11:15"): (100.0, 100.0),
+        ("BBB", "12:15"): (100.0, 100.0),
         ("BBB", "15:15"): (100.0, 100.0),
     })
-    predictions = _predict(["AAA", "BBB"], day, "10:15", {"AAA": 0.01, "BBB": 0.002})
+    predictions = _predict(["AAA", "BBB"], day, "11:15", {"AAA": 0.01, "BBB": 0.002})
     paper = replay_day(predictions, bars, "until_close", config)
     backtest = run_backtest(predictions, bars, "until_close", config, model="tft")
     _same_trades(paper, backtest)
@@ -112,7 +112,7 @@ def test_until_close_replay_keeps_the_late_hours_and_matches_the_backtester(conf
     paper = replay_day(predictions, bars, "until_close", config)
     backtest = run_backtest(predictions, bars, "until_close", config)
     _same_trades(paper, backtest)
-    assert set(paper["timestamp"].dt.strftime("%H:%M")) == {"10:15", "11:15", "12:15", "13:15", "14:15"}
+    assert set(paper["timestamp"].dt.strftime("%H:%M")) == {"11:15", "12:15", "13:15", "14:15"}
 
 
 def test_state_survives_a_restart_and_a_repeated_hour_does_not_double_fill(config):
@@ -123,18 +123,18 @@ def test_state_survives_a_restart_and_a_repeated_hour_does_not_double_fill(confi
         ("AAA", "15:15"): (100.0, 110.0),
         ("BBB", "15:15"): (100.0, 90.0),
     })
-    morning = _predict(["AAA", "BBB"], day, "10:15", {"AAA": 1.0, "BBB": -1.0})
+    morning = _predict(["AAA", "BBB"], day, "11:15", {"AAA": 1.0, "BBB": -1.0})
     path = config["paths"]["db_path"]
 
     broker = PaperBroker(config, path)
-    for clock in ("09:15", "10:15"):
+    for clock in ("09:15", "10:15", "11:15"):
         broker.on_bar(bars[bars["timestamp"] == _stamp(day, clock)])
     broker.submit(morning, "until_close")
     broker.submit(morning, "until_close")
     broker.close()
 
     resumed = PaperBroker(config, path)
-    for clock in ("11:15", "12:15", "13:15", "14:15", "15:15"):
+    for clock in ("12:15", "13:15", "14:15", "15:15"):
         resumed.on_bar(bars[bars["timestamp"] == _stamp(day, clock)])
     trades = resumed.trades()
     resumed.close()
@@ -153,10 +153,10 @@ def test_square_off_closes_an_open_position_at_1515(config):
         ("BBB", "15:15"): (100.0, 95.0),
     })
     broker = PaperBroker(config)
-    morning = _predict(["AAA", "BBB"], day, "10:15", {"AAA": 1.0, "BBB": -1.0})
+    morning = _predict(["AAA", "BBB"], day, "11:15", {"AAA": 1.0, "BBB": -1.0})
     for clock in BAR_TIMES:
         broker.on_bar(bars[bars["timestamp"] == _stamp(day, clock)])
-        if clock == "10:15":
+        if clock == "11:15":
             broker.submit(morning, "until_close")
     assert set(broker.positions()["status"]) == {"closed"}
     assert broker.positions()["exit_time"].map(pd.Timestamp).eq(_stamp(day, "15:15")).all()
@@ -168,7 +168,7 @@ def test_costs_and_slippage_are_recorded_on_both_fills(config):
     config["portfolio"]["n_short"] = 1
     day = "2024-01-02"
     bars = _session(["AAA", "BBB"], day, {})
-    predictions = _predict(["AAA", "BBB"], day, "10:15", {"AAA": 1.0, "BBB": -1.0})
+    predictions = _predict(["AAA", "BBB"], day, "11:15", {"AAA": 1.0, "BBB": -1.0})
     trades = replay_day(predictions, bars, "until_close", config)
     fills = None
     broker = PaperBroker(config)

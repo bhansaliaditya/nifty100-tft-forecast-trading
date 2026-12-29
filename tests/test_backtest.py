@@ -115,8 +115,8 @@ def test_a_forecast_below_the_cutoff_stays_in_cash(config):
     assert tft_shorts["weight"].eq(-0.1).all()
 
     bars = _session(symbols, day, {})
-    trades = run_backtest(_predict(symbols, day, "10:15", scores), bars, "until_close", config)
-    assert trades["notional"].sum() == pytest.approx(0.4 * config["portfolio"]["capital"] / 5)
+    trades = run_backtest(_predict(symbols, day, "11:15", scores), bars, "until_close", config)
+    assert trades["notional"].sum() == pytest.approx(0.4 * config["portfolio"]["capital"] / 4)
     assert set(trades["symbol"]) == {"AAA", "BBB", "DDD", "FFF"}
 
     one_sided = run_backtest(only_longs, bars, "until_close", config, model="tft")
@@ -130,23 +130,23 @@ def test_fills_use_the_next_bars_open_and_the_horizon_close(config):
     config["portfolio"]["n_short"] = 1
     day = "2024-01-02"
     bars = _session(["AAA", "BBB"], day, {
-        ("AAA", "10:15"): (50.0, 999.0),
-        ("AAA", "11:15"): (100.0, 101.0),
+        ("AAA", "11:15"): (50.0, 999.0),
+        ("AAA", "12:15"): (100.0, 101.0),
         ("AAA", "15:15"): (104.0, 110.0),
-        ("BBB", "11:15"): (100.0, 99.0),
+        ("BBB", "12:15"): (100.0, 99.0),
         ("BBB", "15:15"): (96.0, 90.0),
     })
-    predictions = _predict(["AAA", "BBB"], day, "10:15", {"AAA": 1.0, "BBB": -1.0})
+    predictions = _predict(["AAA", "BBB"], day, "11:15", {"AAA": 1.0, "BBB": -1.0})
     trades = run_backtest(predictions, bars, "until_close", config).set_index("symbol")
 
-    assert trades.loc["AAA", "entry_time"] == _stamp(day, "11:15")
+    assert trades.loc["AAA", "entry_time"] == _stamp(day, "12:15")
     assert trades.loc["AAA", "exit_time"] == _stamp(day, "15:15")
     assert trades.loc["AAA", "entry_price"] == 100
     assert trades.loc["AAA", "exit_price"] == 110
     assert trades.loc["AAA", "side"] == "long"
-    assert trades.loc["AAA", "gross_pnl"] == pytest.approx(1_000)
+    assert trades.loc["AAA", "gross_pnl"] == pytest.approx(1_250)
     assert trades.loc["BBB", "side"] == "short"
-    assert trades.loc["BBB", "gross_pnl"] == pytest.approx(1_000)
+    assert trades.loc["BBB", "gross_pnl"] == pytest.approx(1_250)
     assert trades["net_pnl"].sum() < trades["gross_pnl"].sum()
     assert (trades["entry_time"].dt.date == trades["exit_time"].dt.date).all()
 
@@ -177,9 +177,9 @@ def test_overlapping_books_stay_inside_the_capital(config):
     ], ignore_index=True)
     trades = run_backtest(predictions, bars, "until_close", config)
 
-    assert set(trades["timestamp"].dt.strftime("%H:%M")) == {"10:15", "11:15", "12:15", "13:15", "14:15"}
+    assert set(trades["timestamp"].dt.strftime("%H:%M")) == {"11:15", "12:15", "13:15", "14:15"}
     per_decision = trades.groupby("timestamp")["notional"].sum()
-    assert per_decision.to_numpy() == pytest.approx(config["portfolio"]["capital"] / 5)
+    assert per_decision.to_numpy() == pytest.approx(config["portfolio"]["capital"] / 4)
 
     slot = _stamp(day, "15:15")
     open_now = trades[(trades["entry_time"] <= slot) & (trades["exit_time"] >= slot)]

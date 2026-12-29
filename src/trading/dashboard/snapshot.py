@@ -63,8 +63,14 @@ def build_snapshot(config: dict[str, Any] | None = None, demo_dir: Path | None =
     (demo / "residual_bands.json").write_text(json.dumps(bands, indent=2) + "\n")
 
     live = load_dashboard(cfg, public=False, demo_dir=demo)
-    live.signals.to_csv(demo / "live_signals.csv", index=False)
-    picks = picks_from_signals(live.signals, cfg, model=live.champion.get("model", "tft"))
+    signals = live.signals.copy()
+    if not signals.empty and "timestamp" in signals.columns:
+        clocks = pd.to_datetime(signals["timestamp"]).dt.strftime("%H:%M")
+        signals = signals.loc[clocks.isin(cfg["market"]["decision_times"])].copy()
+        if "horizon" in signals.columns:
+            signals = signals.loc[signals["horizon"].isin(cfg["targets"]["horizons"])].copy()
+    signals.to_csv(demo / "live_signals.csv", index=False)
+    picks = picks_from_signals(signals, cfg, model=live.champion.get("model", "tft"))
     picks.to_csv(demo / "live_picks.csv", index=False)
     live.positions.to_csv(demo / "positions.csv", index=False)
     live.orders.to_csv(demo / "orders.csv", index=False)

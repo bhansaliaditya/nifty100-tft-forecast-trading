@@ -356,6 +356,10 @@ def _keep_traded_horizons(predictions: pd.DataFrame, config: dict[str, Any]) -> 
     if kept.empty:
         unknown = sorted(set(predictions["horizon"]) - known)
         raise ValueError(f"Predictions use horizons that are not traded: {unknown}")
+    clocks = pd.to_datetime(kept["timestamp"]).dt.strftime("%H:%M")
+    kept = kept.loc[clocks.isin(config["market"]["decision_times"])].copy()
+    if kept.empty:
+        raise ValueError("Predictions have no rows at the traded decision times")
     return kept
 
 

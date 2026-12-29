@@ -6,22 +6,22 @@
   ],
   "lockbox_start": "2026-10-01T00:00:00+05:30",
   "lockbox_end": "2026-12-25T00:00:00+05:30",
-  "lockbox_pnl": 880.9417409957102,
-  "lockbox_costs": 2573.5435222061137,
+  "lockbox_pnl": 1669.5511355246663,
+  "lockbox_costs": 2559.999533151751,
   "walk_forward": {
     "champion": "tft",
     "selection": "walk-forward months only, lockbox not used",
     "rank_metric": "net pnl after costs on windows scored by every model",
     "common_pnl": {
-      "lightgbm": -184.9986691191774,
-      "patchtst": -7274.465315228707,
-      "tft": 7376.167373717822
+      "lightgbm": 118.03436918986782,
+      "patchtst": -4571.719851394187,
+      "tft": 18156.127650649127
     },
     "cost_hurdle": true,
     "cost_hurdle_return": 0.005,
     "capital": 100000
   },
-  "challenger_lockbox_pnl": 785.0930145512784,
-  "sequential_lockbox_pnl": 1114.8982239583333,
-  "sequential_lockbox_sharpe": 2.546814196668124
+  "challenger_lockbox_pnl": 1679.9631458663907,
+  "sequential_lockbox_pnl": 1919.9967344492388,
+  "sequential_lockbox_sharpe": 4.403565830801684
 }

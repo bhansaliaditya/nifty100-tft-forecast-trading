@@ -82,6 +82,7 @@ def score_predictions(
     folds = walk_forward_splits(bars, config)
     _guard_lockbox(predictions, folds.lockbox_start)
     predictions = _traded_horizons(predictions, config)
+    predictions = _decision_times(predictions, config)
     by_fold = {fold.fold: fold for fold in folds.folds}
     rows = []
     grouped = predictions.groupby(["fold", "horizon"], sort=False)
@@ -126,4 +127,13 @@ def _traded_horizons(predictions: pd.DataFrame, config: dict[str, Any]) -> pd.Da
     if kept.empty:
         unknown = sorted(set(predictions["horizon"]) - known)
         raise ValueError(f"Predictions use horizons that are not traded: {unknown}")
+    return kept
+
+
+def _decision_times(predictions: pd.DataFrame, config: dict[str, Any]) -> pd.DataFrame:
+    """Keep the clocks the config still trades. Older files may also hold 10:15."""
+    clocks = pd.to_datetime(predictions["timestamp"]).dt.strftime("%H:%M")
+    kept = predictions.loc[clocks.isin(config["market"]["decision_times"])].copy()
+    if kept.empty:
+        raise ValueError("Predictions have no rows at the traded decision times")
     return kept

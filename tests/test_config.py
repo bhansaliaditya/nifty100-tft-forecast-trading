@@ -24,7 +24,7 @@ def test_config_matches_spec_decisions():
     assert config["portfolio"]["capital"] == 100000
     assert config["portfolio"]["n_long"] == 5
     assert config["portfolio"]["n_short"] == 5
-    assert config["targets"]["horizons"] == {"next_3h": 3, "until_close": "close"}
+    assert config["targets"]["horizons"] == {"until_close": "close"}
     assert config["models"] == ["lightgbm", "patchtst", "tft"]
     assert config["market"]["trade_first_decision"] is True
     assert config["features"]["rank_columns"] == ["oc_0", "volume_surprise"]

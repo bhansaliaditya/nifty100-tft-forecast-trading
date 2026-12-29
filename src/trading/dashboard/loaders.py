@@ -22,7 +22,7 @@ from trading.eval.backtest import predictions_to_positions
 from trading.models.champion import active_model_name
 
 DEMO_DIR = PROJECT_ROOT / "dashboard" / "demo"
-HORIZONS = ("next_3h", "until_close")
+HORIZONS = ("until_close",)
 MODELS = ("lightgbm", "patchtst", "tft")
 
 

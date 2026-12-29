@@ -301,9 +301,9 @@ def _series_symbol(series_id: object) -> str:
 def _clock_series(frame: pd.DataFrame) -> pd.DataFrame:
     """One series per symbol and clock.
 
-    The 3-hour and until-close targets are still open at the next decision the
-    same day. Putting those decisions in one series lets the model read a
-    target that has not finished. A previous day at the same clock has finished.
+    The until-close target is still open at the next decision the same day.
+    Putting those decisions in one series lets the model read a target that
+    has not finished. A previous day at the same clock has finished.
     """
     if frame.empty:
         return frame.copy()

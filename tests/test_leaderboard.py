@@ -114,7 +114,7 @@ def test_leaderboard_covers_every_model_and_horizon_and_ignores_the_lockbox(conf
     assert (reports / "leaderboard.csv").is_file()
     assert set(board.summary["model"]) == {"lightgbm", "patchtst", "tft"}
     assert set(board.summary["horizon"]) == {*config["targets"]["horizons"], "both"}
-    assert len(board.summary) == 9
+    assert len(board.summary) == 3 * (len(config["targets"]["horizons"]) + 1)
     assert board.champion == "lightgbm"
     assert board.common_pnl["lightgbm"] > board.common_pnl["tft"] > board.common_pnl["patchtst"]
     lockbox_start = walk_forward_splits(bars, config).lockbox_start

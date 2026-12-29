@@ -86,7 +86,7 @@ def _unlocked() -> bool:
 def _page_signals(data) -> None:
     st.title("Live signals")
     st.caption(
-        "Predicted log returns for the next 3 hours and until the close. "
+        "Predicted log returns until the close. "
         "Bands are ±1.96 historical residual standard deviations from walk-forward TFT errors. "
         "The saved TFT files are point forecasts, not model quantiles."
     )
@@ -134,7 +134,7 @@ def _page_signals(data) -> None:
     st.subheader("Current long/short picks")
     st.caption(
         "A name is eligible only when its forecast clears the 0.5% cost hurdle. "
-        "Next 3 hours is skipped if either side is empty. "
+        "LightGBM and PatchTST skip the hour if either side is empty. "
         "TFT until close can trade longs, shorts, or both."
     )
     picks = data.picks
@@ -189,11 +189,11 @@ def _page_portfolio(data) -> None:
 
 def _page_leaderboard(data) -> None:
     st.title("Model leaderboard")
-    st.caption("Walk-forward months only. The lockbox was scored once after TFT was chosen as champion.")
+    st.caption("Walk-forward months only. The lockbox was scored after TFT was chosen as champion. Champion v1 is the pre-lockbox fit; each lockbox month also scores a retrained challenger.")
     if data.leaderboard.empty:
         st.warning("Leaderboard file is missing.")
         return
-    horizon = st.selectbox("Horizon", ["both", "next_3h", "until_close"], format_func=_horizon_label)
+    horizon = st.selectbox("Horizon", ["until_close", "both"], format_func=_horizon_label)
     table = data.leaderboard.loc[data.leaderboard["horizon"] == horizon].copy()
     metric_cols = ["model", "ic", "rank_ic", "hit_rate", "sharpe", "max_drawdown", "turnover", "pnl", "costs", "n_trades"]
     st.dataframe(table[[c for c in metric_cols if c in table.columns]], width="stretch", hide_index=True)
@@ -215,6 +215,10 @@ def _page_leaderboard(data) -> None:
             f"costs ₹{float(data.champion.get('lockbox_costs', 0)):,.2f}"
         )
     st.dataframe(data.lockbox, width="stretch", hide_index=True)
+    if not data.comparison.empty:
+        st.subheader("Champion vs monthly challenger")
+        st.caption("The sequential book keeps champion v1 unless that lockbox month's challenger has higher net P&L after costs.")
+        st.dataframe(data.comparison, width="stretch", hide_index=True)
 
 
 def _page_backtest(data) -> None:
@@ -351,7 +355,7 @@ def _paper_equity(data, capital: float) -> pd.DataFrame:
 
 
 def _horizon_label(value: str) -> str:
-    return {"next_3h": "Next 3 hours", "until_close": "Until close", "both": "Both horizons"}.get(value, value)
+    return {"until_close": "Until close", "both": "Until close"}.get(value, value)
 
 
 if __name__ == "__main__":

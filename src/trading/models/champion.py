@@ -132,7 +132,7 @@ def fit_production_champion(
 
 
 class ChampionPredictor:
-    """Forecast both horizons with the saved champion weights."""
+    """Forecast the traded horizon with the saved champion weights."""
 
     def __init__(self, config: dict[str, Any]) -> None:
         self._config = config

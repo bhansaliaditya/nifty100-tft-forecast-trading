@@ -4,8 +4,8 @@ A decision at the close of a bar is filled at the next bar's open and closed at
 the horizon's bar, or at 15:15 when the horizon is `until_close`. A horizon that
 would end after 15:15 is skipped. Nothing is held overnight.
 
-Several decision times can be open at once (a 3-hour book entered at 10:15 is
-still on when the 11:15 book starts). Each decision gets an equal slice of the
+Several decision times can be open at once (an until-close book entered at 10:15
+is still on when the 11:15 book starts). Each decision gets an equal slice of the
 capital, sized so that the busiest bar still sums to ₹1 lakh and not more.
 Positions are fractional shares, so the slice is exact.
 """
@@ -57,7 +57,7 @@ def predictions_to_positions(
     list deploys less than the full cohort and the rest stays cash.
 
     TFT until close is the exception: that book may trade longs, shorts, or both.
-    Every other model and the next-3-hours horizon still need both sides.
+    Every other model still needs both sides.
     """
     _require(predictions, ["symbol", "timestamp", "prediction"])
     if predictions.duplicated(["symbol", "timestamp"]).any():

@@ -81,10 +81,7 @@ def score_predictions(
         raise ValueError(f"Predictions are missing columns: {missing}")
     folds = walk_forward_splits(bars, config)
     _guard_lockbox(predictions, folds.lockbox_start)
-    known = set(config["targets"]["horizons"])
-    unknown = sorted(set(predictions["horizon"]) - known)
-    if unknown:
-        raise ValueError(f"Predictions use horizons that are not traded: {unknown}")
+    predictions = _traded_horizons(predictions, config)
     by_fold = {fold.fold: fold for fold in folds.folds}
     rows = []
     grouped = predictions.groupby(["fold", "horizon"], sort=False)
@@ -120,3 +117,13 @@ def _guard_lockbox(frame: pd.DataFrame, lockbox_start: pd.Timestamp) -> None:
         latest = latest.tz_convert(start.tzinfo)
     if latest >= start:
         raise ValueError("sequence data reaches the lockbox")
+
+
+def _traded_horizons(predictions: pd.DataFrame, config: dict[str, Any]) -> pd.DataFrame:
+    """Keep the horizons the config still trades. Older files may also hold next_3h."""
+    known = set(config["targets"]["horizons"])
+    kept = predictions.loc[predictions["horizon"].isin(known)].copy()
+    if kept.empty:
+        unknown = sorted(set(predictions["horizon"]) - known)
+        raise ValueError(f"Predictions use horizons that are not traded: {unknown}")
+    return kept

@@ -1,13 +1,15 @@
 """Phase 8 comparison: walk-forward leaderboard, noise check, and champion v1.
 
-The walk-forward months pick the champion. The lockbox is scored once, after
-that choice, and is not used to rank the models. LightGBM is scored with the
-same cost hurdle as PatchTST and TFT. Importing this module does not train
-anything and does not open the lockbox.
+The walk-forward months pick the champion. The lockbox is scored after that
+choice, and is not used to rank the models. A monthly lockbox forecast is
+scored the same way as the walk-forward sequence models. LightGBM is scored
+with the same cost hurdle as PatchTST and TFT. Importing this module does not
+train anything and does not open the lockbox.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 from dataclasses import dataclass
@@ -189,6 +191,27 @@ def lockbox_split(bars: pd.DataFrame, config: dict[str, Any]) -> Split:
     )
 
 
+def lockbox_month_splits(bars: pd.DataFrame, config: dict[str, Any]) -> list[Split]:
+    """Monthly walk-forward folds whose test months sit inside the lockbox.
+
+    Each fold uses the same 12-month train window, embargo, and purge as the
+    walk-forward sequence models. The lockbox stays closed while those months
+    pick the champion.
+    """
+    walk = walk_forward_splits(bars, config)
+    opened = copy.deepcopy(config)
+    opened["evaluation"]["lockbox_months"] = 0
+    full = walk_forward_splits(bars, opened)
+    months = [
+        fold
+        for fold in full.folds
+        if fold.test_start >= walk.lockbox_start and fold.test_start < walk.lockbox_end
+    ]
+    if not months:
+        raise ValueError("No monthly walk-forward folds fall inside the lockbox")
+    return months
+
+
 def run_champion_lockbox(
     config: dict[str, Any],
     champion: str,
@@ -254,7 +277,12 @@ def score_lockbox_predictions(
     bars: pd.DataFrame | None = None,
     dataset: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Score one champion forecast on the lockbox and write champion v1."""
+    """Score a champion forecast on the lockbox and write champion v1.
+
+    A one-fit lockbox file uses fold -1 and is scored as one window. A monthly
+    walk-forward file is scored one lockbox month at a time, the same way the
+    sequence models are scored.
+    """
     _load_bars, _, assemble_dataset, _, _, _ = _model_helpers()
     if bars is None:
         bars = _load_bars(config)
@@ -263,14 +291,16 @@ def score_lockbox_predictions(
     fold = lockbox_split(bars, config)
     if predictions.empty:
         raise ValueError(f"{champion} produced no lockbox predictions")
+    predictions = predictions.copy()
+    predictions["timestamp"] = pd.to_datetime(predictions["timestamp"])
     if predictions["timestamp"].min() < fold.test_start or predictions["timestamp"].max() >= fold.test_end:
         raise ValueError("lockbox predictions leave the lockbox window")
-    known = set(config["targets"]["horizons"])
-    unknown = sorted(set(predictions["horizon"]) - known)
-    if unknown:
-        raise ValueError(f"Predictions use horizons that are not traded: {unknown}")
+    predictions = _keep_traded_horizons(predictions, config)
 
-    metrics = _score_lockbox(predictions, bars, dataset, fold, config, champion)
+    if _monthly_lockbox(predictions):
+        metrics = _score_lockbox_months(predictions, bars, dataset, config, champion)
+    else:
+        metrics = _score_lockbox(predictions, bars, dataset, fold, config, champion)
     reports = resolve_path(config, "reports_dir")
     reports.mkdir(parents=True, exist_ok=True)
     predictions.to_parquet(reports / "champion_v1_lockbox_predictions.parquet", index=False)
@@ -320,6 +350,20 @@ def _library_lockbox(
     return written[name]
 
 
+def _keep_traded_horizons(predictions: pd.DataFrame, config: dict[str, Any]) -> pd.DataFrame:
+    known = set(config["targets"]["horizons"])
+    kept = predictions.loc[predictions["horizon"].isin(known)].copy()
+    if kept.empty:
+        unknown = sorted(set(predictions["horizon"]) - known)
+        raise ValueError(f"Predictions use horizons that are not traded: {unknown}")
+    return kept
+
+
+def _monthly_lockbox(predictions: pd.DataFrame) -> bool:
+    folds = set(pd.to_numeric(predictions["fold"], errors="coerce").dropna().astype(int))
+    return bool(folds) and folds != {LOCKBOX_FOLD}
+
+
 def _score_lockbox(
     predictions: pd.DataFrame,
     bars: pd.DataFrame,
@@ -341,6 +385,27 @@ def _score_lockbox(
     if not rows:
         raise ValueError("No lockbox predictions to score")
     return pd.DataFrame(rows)
+
+
+def _score_lockbox_months(
+    predictions: pd.DataFrame,
+    bars: pd.DataFrame,
+    dataset: pd.DataFrame,
+    config: dict[str, Any],
+    champion: str,
+) -> pd.DataFrame:
+    rows = []
+    stamps = pd.to_datetime(predictions["timestamp"])
+    for fold in lockbox_month_splits(bars, config):
+        month = predictions.loc[(stamps >= fold.test_start) & (stamps < fold.test_end)].copy()
+        if month.empty:
+            continue
+        month["fold"] = fold.fold
+        scored = _score_lockbox(month, bars, dataset, fold, config, champion)
+        rows.append(scored)
+    if not rows:
+        raise ValueError("No lockbox predictions to score")
+    return pd.concat(rows, ignore_index=True)
 
 
 def _load_predictions(config: dict[str, Any], name: str) -> pd.DataFrame:

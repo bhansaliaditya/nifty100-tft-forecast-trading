@@ -102,7 +102,6 @@ def test_a_forecast_below_the_cutoff_stays_in_cash(config):
 
     only_longs = _predict(symbols, day, "11:15", {symbol: 0.01 for symbol in symbols})
     assert predictions_to_positions(only_longs, config).empty
-    assert predictions_to_positions(only_longs, config, horizon="next_3h", model="tft").empty
     assert predictions_to_positions(only_longs, config, horizon="until_close", model="lightgbm").empty
 
     tft_longs = predictions_to_positions(only_longs, config, horizon="until_close", model="tft")
@@ -124,7 +123,6 @@ def test_a_forecast_below_the_cutoff_stays_in_cash(config):
     assert set(one_sided["side"]) == {"long"}
     assert len(one_sided) == 5
     assert run_backtest(only_longs, bars, "until_close", config, model="lightgbm").empty
-    assert run_backtest(only_longs, bars, "next_3h", config, model="tft").empty
 
 
 def test_fills_use_the_next_bars_open_and_the_horizon_close(config):
@@ -153,17 +151,14 @@ def test_fills_use_the_next_bars_open_and_the_horizon_close(config):
     assert (trades["entry_time"].dt.date == trades["exit_time"].dt.date).all()
 
 
-def test_a_horizon_that_passes_the_close_is_skipped_and_until_close_exits_at_1515(config):
+def test_until_close_exits_at_1515(config):
     config["portfolio"]["n_long"] = 1
     config["portfolio"]["n_short"] = 1
     day = "2024-01-02"
     bars = _session(["AAA", "BBB"], day, {
         ("AAA", "15:15"): (100.0, 105.0),
     })
-    at_1315 = _predict(["AAA", "BBB"], day, "13:15", {"AAA": 1.0, "BBB": -1.0})
     at_1415 = _predict(["AAA", "BBB"], day, "14:15", {"AAA": 1.0, "BBB": -1.0})
-
-    assert run_backtest(at_1315, bars, "next_3h", config).empty
 
     trades = run_backtest(at_1415, bars, "until_close", config)
     assert set(trades["exit_time"]) == {_stamp(day, "15:15")}
@@ -178,15 +173,15 @@ def test_overlapping_books_stay_inside_the_capital(config):
     bars = _session(["AAA", "BBB"], day, {})
     predictions = pd.concat([
         _predict(["AAA", "BBB"], day, clock, {"AAA": 1.0, "BBB": -1.0})
-        for clock in ("10:15", "11:15", "12:15", "13:15")
+        for clock in ("10:15", "11:15", "12:15", "13:15", "14:15")
     ], ignore_index=True)
-    trades = run_backtest(predictions, bars, "next_3h", config)
+    trades = run_backtest(predictions, bars, "until_close", config)
 
-    assert set(trades["timestamp"].dt.strftime("%H:%M")) == {"10:15", "11:15", "12:15"}
+    assert set(trades["timestamp"].dt.strftime("%H:%M")) == {"10:15", "11:15", "12:15", "13:15", "14:15"}
     per_decision = trades.groupby("timestamp")["notional"].sum()
-    assert per_decision.to_numpy() == pytest.approx(config["portfolio"]["capital"] / 3)
+    assert per_decision.to_numpy() == pytest.approx(config["portfolio"]["capital"] / 5)
 
-    slot = _stamp(day, "13:15")
+    slot = _stamp(day, "15:15")
     open_now = trades[(trades["entry_time"] <= slot) & (trades["exit_time"] >= slot)]
     assert open_now["notional"].sum() == pytest.approx(config["portfolio"]["capital"])
 

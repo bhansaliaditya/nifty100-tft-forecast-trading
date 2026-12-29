@@ -8,8 +8,8 @@ def make_targets(df: pd.DataFrame, horizons: dict[str, Any], config: dict[str, A
     """Forward log returns from the next bar's open, for each horizon.
 
     A decision at the close of a bar enters at the open of the next bar the same day.
-    `next_3h` exits three bars after the decision, and `until_close` exits at the
-    15:15 close. The horizon is left empty when the
+    `until_close` exits at the 15:15 close. A numeric horizon exits that many
+    bars after the decision. The horizon is left empty when the
     exit bar is missing or would fall after 15:15, so nothing crosses into the next day.
     Rows that are not decision times are empty too. Muhurat bars are not decision times.
 

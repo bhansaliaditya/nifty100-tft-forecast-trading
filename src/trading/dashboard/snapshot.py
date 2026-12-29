@@ -41,6 +41,7 @@ def build_snapshot(config: dict[str, Any] | None = None, demo_dir: Path | None =
         "leaderboard_noise.csv",
         "champion_v1.json",
         "champion_v1_lockbox.csv",
+        "lockbox_champion_challenger.csv",
         "quality_report.csv",
         "leaderboard_selection.json",
     ):
@@ -63,7 +64,7 @@ def build_snapshot(config: dict[str, Any] | None = None, demo_dir: Path | None =
 
     live = load_dashboard(cfg, public=False, demo_dir=demo)
     live.signals.to_csv(demo / "live_signals.csv", index=False)
-    picks = live.picks if not live.picks.empty else picks_from_signals(live.signals, cfg)
+    picks = picks_from_signals(live.signals, cfg, model=live.champion.get("model", "tft"))
     picks.to_csv(demo / "live_picks.csv", index=False)
     live.positions.to_csv(demo / "positions.csv", index=False)
     live.orders.to_csv(demo / "orders.csv", index=False)

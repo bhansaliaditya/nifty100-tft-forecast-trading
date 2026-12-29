@@ -96,7 +96,7 @@ def test_tft_until_close_replay_can_trade_one_side(config):
     assert list(paper["side"]) == ["long"]
 
 
-def test_three_hour_replay_skips_the_late_hours_and_matches_the_backtester(config):
+def test_until_close_replay_keeps_the_late_hours_and_matches_the_backtester(config):
     config["portfolio"]["n_long"] = 1
     config["portfolio"]["n_short"] = 1
     day = "2024-01-02"
@@ -109,10 +109,10 @@ def test_three_hour_replay_skips_the_late_hours_and_matches_the_backtester(confi
         for clock in ("10:15", "11:15", "12:15", "13:15", "14:15")
     ], ignore_index=True)
 
-    paper = replay_day(predictions, bars, "next_3h", config)
-    backtest = run_backtest(predictions, bars, "next_3h", config)
+    paper = replay_day(predictions, bars, "until_close", config)
+    backtest = run_backtest(predictions, bars, "until_close", config)
     _same_trades(paper, backtest)
-    assert set(paper["timestamp"].dt.strftime("%H:%M")) == {"10:15", "11:15", "12:15"}
+    assert set(paper["timestamp"].dt.strftime("%H:%M")) == {"10:15", "11:15", "12:15", "13:15", "14:15"}
 
 
 def test_state_survives_a_restart_and_a_repeated_hour_does_not_double_fill(config):

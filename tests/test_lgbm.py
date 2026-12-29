@@ -58,9 +58,8 @@ def test_lightgbm_learns_the_signal_and_reloads(config, tmp_path):
     again = restored.predict(held_out)
     assert again["prediction"].to_numpy() == pytest.approx(predicted["prediction"].to_numpy())
 
-    other = LightGBMModel("next_3h", config)
-    with pytest.raises(ValueError, match="until_close"):
-        other.load(path)
+    with pytest.raises(ValueError, match="Unknown horizon"):
+        LightGBMModel("next_3h", config)
 
 
 def test_predict_and_save_require_a_fitted_model(config):

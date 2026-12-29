@@ -70,7 +70,6 @@ targets:
   return_type: log
   max_steps: 5
   horizons:
-    next_3h: 3
     until_close: close
 
 portfolio:
